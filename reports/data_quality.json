@@ -1,0 +1,19 @@
+{
+  "raw_rows": 268850,
+  "kept_rows": 253832,
+  "steps": {
+    "1_missing_rent_or_space": 75,
+    "2_implausible_living_space": 113,
+    "3_implausible_rent": 183,
+    "4_implausible_rent_per_sqm": 642,
+    "5_implausible_rooms": 67,
+    "6_duplicate_repost": 13938,
+    "7_kept": 253832
+  },
+  "rows_per_scrape": {
+    "Feb20": 76693,
+    "May19": 70781,
+    "Oct19": 62445,
+    "Sep18": 43913
+  }
+}

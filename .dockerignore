@@ -1,0 +1,9 @@
+.venv
+.git
+data
+notebooks
+tests
+models/shap_sample.parquet
+**/__pycache__
+.pytest_cache
+.ruff_cache

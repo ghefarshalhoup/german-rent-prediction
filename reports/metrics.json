@@ -1,0 +1,172 @@
+{
+  "protocol": {
+    "train_scrapes": [
+      "Sep18",
+      "May19",
+      "Oct19"
+    ],
+    "test_scrape": "Feb20",
+    "n_train": 177139,
+    "n_test_all": 76693,
+    "n_test_unseen_flats": 69134
+  },
+  "models": [
+    {
+      "model": "City median × m²",
+      "mae_eur": 129.1290469947711,
+      "median_ae_eur": 69.7634257095749,
+      "mape_pct": 17.747073943678156,
+      "median_ape_pct": 13.861386138613852,
+      "within_10pct": 38.2156391934504,
+      "r2": 0.793351101873788,
+      "rmsle": 0.25212445369842074,
+      "mae_ci95": [
+        127.71821302473923,
+        130.5430527969157
+      ],
+      "median_ape_ci95": [
+        13.712374581939809,
+        14.000123344901104
+      ],
+      "all_feb20_mae_eur": 125.52351393639768
+    },
+    {
+      "model": "Ridge regression",
+      "mae_eur": 92.04936837493449,
+      "median_ae_eur": 49.39557168223007,
+      "mape_pct": 12.981396194332268,
+      "median_ape_pct": 9.83006204831171,
+      "within_10pct": 50.73046547284983,
+      "r2": 0.8819498214031645,
+      "rmsle": 0.17681008255774464,
+      "mae_ci95": [
+        91.03420108205525,
+        93.05746468921247
+      ],
+      "median_ape_ci95": [
+        9.747477406975092,
+        9.912932344211434
+      ],
+      "all_feb20_mae_eur": 89.51117275109266
+    },
+    {
+      "model": "LightGBM",
+      "mae_eur": 78.28315251855685,
+      "median_ae_eur": 42.3982491509349,
+      "mape_pct": 11.086158488588605,
+      "median_ape_pct": 8.289077385479892,
+      "within_10pct": 57.84418665200914,
+      "r2": 0.9160285888596535,
+      "rmsle": 0.15292078223963732,
+      "mae_ci95": [
+        77.45908192310286,
+        79.11717734106305
+      ],
+      "median_ape_ci95": [
+        8.213978790105646,
+        8.369787831983524
+      ],
+      "all_feb20_mae_eur": 75.42875819757802
+    },
+    {
+      "model": "LightGBM + listing text",
+      "mae_eur": 74.74799317837497,
+      "median_ae_eur": 41.12695620640443,
+      "mape_pct": 10.633808197899423,
+      "median_ape_pct": 8.048641553363556,
+      "within_10pct": 59.03896780166055,
+      "r2": 0.9235016821224721,
+      "rmsle": 0.1449058954578411,
+      "mae_ci95": [
+        73.91459978237636,
+        75.56290631257006
+      ],
+      "median_ape_ci95": [
+        7.972553196573221,
+        8.119510192878886
+      ],
+      "all_feb20_mae_eur": 72.12590881888586
+    }
+  ],
+  "chosen_model": "LightGBM + listing text",
+  "chosen_by": "lowest MAE on the early-stopping split (held-out flats, training scrapes)",
+  "validation_mae_eur": {
+    "LightGBM": 72.03893551019992,
+    "LightGBM + listing text": 68.8060265340723
+  },
+  "text_feature_gain": {
+    "mae_difference_eur": 3.5351593401818717,
+    "ci95": [
+      3.1726767081765344,
+      3.8916062443632105
+    ],
+    "share_of_resamples_b_better": 1.0
+  },
+  "prediction_interval": {
+    "target_pct": 80.0,
+    "coverage_unseen_pct": 78.9206468597217,
+    "median_width_pct_of_rent": 32.430755606656206,
+    "coverage_by_state_pct": {
+      "Baden-Württemberg": 77.6,
+      "Bayern": 77.6,
+      "Berlin": 72.8,
+      "Brandenburg": 76.4,
+      "Bremen": 79.2,
+      "Hamburg": 74.4,
+      "Hessen": 77.9,
+      "Mecklenburg-Vorpommern": 79.3,
+      "Niedersachsen": 78.4,
+      "Nordrhein-Westfalen": 79.6,
+      "Rheinland-Pfalz": 75.8,
+      "Saarland": 79.6,
+      "Sachsen": 81.3,
+      "Sachsen-Anhalt": 81.2,
+      "Schleswig-Holstein": 78.0,
+      "Thüringen": 79.4
+    },
+    "conformal_offset_log": 0.02227647299479063
+  },
+  "random_split": {
+    "lightgbm_mae_random_split": 70.07061706730735,
+    "lightgbm_mae_honest": 78.28315251855685
+  },
+  "final_model": {
+    "n_fit": 159426,
+    "n_early_stop": 11495,
+    "n_calibration": 6218,
+    "best_iteration": 2999,
+    "feature_names": [
+      "city",
+      "district_key",
+      "postcode",
+      "state",
+      "condition",
+      "interior_quality",
+      "flat_type",
+      "heating_type",
+      "energy_class",
+      "pets_allowed",
+      "living_space",
+      "rooms",
+      "year_built",
+      "floor",
+      "building_floors",
+      "last_refurbished",
+      "energy_kwh_sqm",
+      "parking_spaces",
+      "newly_built",
+      "balcony",
+      "fitted_kitchen",
+      "cellar",
+      "lift",
+      "garden",
+      "log_living_space",
+      "sqm_per_room",
+      "is_top_floor",
+      "is_ground_floor",
+      "months_since_start",
+      "text_score"
+    ],
+    "uses_text": true
+  }
+}

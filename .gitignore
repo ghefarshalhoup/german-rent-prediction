@@ -1,0 +1,34 @@
+# Raw and processed data are not redistributable (Kaggle licence: "Data files © Original Authors")
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+
+# Local tooling
+.claude/
+
+# Trained models (large, rebuilt by the pipeline) and the SHAP sample (raw listing rows)
+models/*.joblib
+models/shap_sample.parquet

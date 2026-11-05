@@ -1,0 +1,35 @@
+{
+  "hedonic": {
+    "n_obs": 253832,
+    "n_postcodes": 7631,
+    "n_clusters": 419,
+    "within_r2": 0.3095918221496051
+  },
+  "east_west": {
+    "n_east": 91186,
+    "n_west": 152763,
+    "median_east": 5.709905436618213,
+    "median_west": 8.60759493670886,
+    "median_ratio": 0.6633566610188806,
+    "median_ratio_ci95": [
+      0.6608846989638226,
+      0.6657404347486391
+    ],
+    "mann_whitney_p": 0.0,
+    "p_east_cheaper": 0.7919134246368177,
+    "regression_gap_pct": {
+      "raw (time only)": {
+        "pct": -32.107553292066314,
+        "pct_low": -39.81520463642671,
+        "pct_high": -23.412810625265767,
+        "p_value": 3.0076388324891483e-10
+      },
+      "+ apartment characteristics": {
+        "pct": -27.796057393051356,
+        "pct_low": -33.99367455904532,
+        "pct_high": -21.016519353874052,
+        "p_value": 1.138896575414191e-12
+      }
+    }
+  }
+}
