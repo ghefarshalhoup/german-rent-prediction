@@ -32,3 +32,6 @@ Thumbs.db
 # Trained models (large, rebuilt by the pipeline) and the SHAP sample (raw listing rows)
 models/*.joblib
 models/shap_sample.parquet
+
+# GitHub Pages build output (site/build.sh)
+_site/

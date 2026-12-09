@@ -4,6 +4,8 @@
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
 
+**[Project page with interactive charts →](https://ghefarshalhoup.github.io/german-rent-prediction/)**
+
 Predicting the monthly base rent (*Kaltmiete*) of German apartments from **268,850 ImmoScout24 listings**
 (2018–2020), and measuring what drives it. The project covers SQL data cleaning, a hedonic regression with
 hypothesis tests, gradient boosting with features from German listing text, validation that does not leak,
@@ -16,7 +18,7 @@ Tested on **69,134 flats from the newest scrape (Feb 2020) that never appeared i
 | Metric | LightGBM + listing text | City-median baseline |
 |---|---|---|
 | Mean absolute error | **€74.7 / month** (95% CI 73.9–75.6) | €129.1 |
-| Median error | **8.1% of rent** | 13.9% |
+| Median error | **8.0% of rent** | 13.9% |
 | Predictions within 10% | **59%** | 38% |
 | R² | **0.92** | 0.79 |
 | 80% price range covers | **78.9%** of real rents | – |
@@ -146,6 +148,7 @@ src/rentpred/
   explain.py               SHAP
   pipeline.py              runs every step
 app/streamlit_app.py       the estimator
+site/                      GitHub Pages project page, assembled from reports/ by site/build.sh
 notebooks/01_eda.ipynb     exploratory analysis
 reports/                   metrics.json, statistics, figures
 tests/                     pytest on a synthetic dataset with known effects

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>German Rent Prediction · Ghefar Shalhoup</title>
+<meta name="description" content="Predicting the monthly base rent of German flats from 253,832 ImmoScout24 listings: SQL cleaning, hedonic regression, LightGBM, SHAP and a Streamlit app.">
+<meta property="og:title" content="German Rent Prediction">
+<meta property="og:description" content="What does a flat in Germany cost, and why? LightGBM, hedonic regression and SHAP on 253,832 listings.">
+<meta property="og:image" content="figures/app.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23257de0'/><path d='M8 16 16 9l8 7v8h-5v-5h-6v5H8z' fill='white'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<!-- Set data-app-url to the hosted Streamlit app once it is deployed; the buttons appear automatically. -->
+<body data-app-url="" data-repo-url="https://github.com/ghefarshalhoup/german-rent-prediction">
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top">German Rent Prediction</a>
+    <nav aria-label="Sections">
+      <a href="#results">Results</a>
+      <a href="#findings">Findings</a>
+      <a href="#explore">Explore</a>
+      <a href="#method">Method</a>
+      <a class="repo-link" href="https://github.com/ghefarshalhoup/german-rent-prediction">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero wrap">
+  <p class="eyebrow">Data science portfolio project · Ghefar Shalhoup</p>
+  <h1>What does a flat in Germany cost, and why?</h1>
+  <p class="lede">
+    A model trained on <strong>253,832 ImmoScout24 listings</strong> (2018–2020) predicts the monthly base rent
+    (<em>Kaltmiete</em>) of a flat it has never seen. A regression then measures what a balcony, a lift or a new
+    building adds to the rent. Every prediction comes with a price range and an explanation of what drove it.
+  </p>
+  <div class="cta">
+    <a class="btn btn-primary app-link" href="#" hidden>Try the rent estimator</a>
+    <a class="btn" href="https://github.com/ghefarshalhoup/german-rent-prediction">View the code on GitHub</a>
+    <a class="btn btn-ghost" href="#findings">Read the findings</a>
+  </div>
+
+  <div class="tiles" id="hero-tiles" aria-live="polite">
+    <div class="tile"><div class="tile-label">Typical error</div><div class="tile-value" data-k="median_ape">–</div><div class="tile-note">median error as a share of the rent</div></div>
+    <div class="tile"><div class="tile-label">Average error</div><div class="tile-value" data-k="mae">–</div><div class="tile-note" data-k="mae_note">per month, on unseen flats</div></div>
+    <div class="tile"><div class="tile-label">Variance explained</div><div class="tile-value" data-k="r2">–</div><div class="tile-note">R² on monthly rent</div></div>
+    <div class="tile"><div class="tile-label">80% price range</div><div class="tile-value" data-k="coverage">–</div><div class="tile-note">of real rents fall inside it</div></div>
+  </div>
+</section>
+
+<section id="results" class="band">
+  <div class="wrap">
+    <h2>Results</h2>
+    <p class="section-lede">
+      All models were trained on the Sep 2018, May 2019 and Oct 2019 scrapes and tested once on
+      <strong data-k="n_test">69,134</strong> flats from Feb 2020 that never appeared in training. Lower is better.
+    </p>
+    <div class="grid-2">
+      <figure class="card">
+        <figcaption>
+          <h3>Average error per flat</h3>
+          <p>Mean absolute error in € per month, Feb 2020 test set. Highlighted: the model picked on validation data.</p>
+        </figcaption>
+        <div class="chart" id="chart-models"></div>
+        <div class="table-slot" id="table-models"></div>
+      </figure>
+      <div class="prose">
+        <h3>Why the honest test matters</h3>
+        <p>
+          Many flats are re-listed in a later scrape, sometimes at a new price. If the data is split at random,
+          the model can simply remember them, and its error looks smaller than it really is.
+        </p>
+        <div class="tiles tiles-2">
+          <div class="tile"><div class="tile-label">Random split</div><div class="tile-value" data-k="mae_random">–</div><div class="tile-note">looks better than it is</div></div>
+          <div class="tile"><div class="tile-label">Honest split</div><div class="tile-value" data-k="mae_honest">–</div><div class="tile-note">unseen flats, later date</div></div>
+        </div>
+        <p>
+          Here the test set only contains flats from a later date that were never in the training data. That is
+          the situation a real tenant or landlord is in, and it is the error this page reports.
+        </p>
+        <p>
+          The German listing text helps too. Every number and currency token is removed first, because 2.3% of ads
+          state their own rent in the text. What is left (words like <em>möbliert</em>, <em>Altbau</em>,
+          <em>Dielenboden</em>) still cuts the error by <strong data-k="text_gain">€3.5</strong> per flat.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="findings" class="wrap">
+  <h2>Findings</h2>
+
+  <article class="finding grid-2">
+    <div class="prose">
+      <p class="finding-num">01</p>
+      <h3>What a feature is worth, comparing flats in the same postcode</h3>
+      <p>
+        A hedonic regression with fixed effects for 7,631 postcodes compares each flat only with flats in the
+        same postcode. A fitted kitchen goes with <strong>+6.3%</strong> rent per m², a balcony and a lift with
+        about <strong>+4%</strong> each. The large premiums belong to new and luxury flats.
+      </p>
+      <p class="note">
+        These are associations, not causes: a "balcony premium" also captures whatever else balcony flats tend to
+        have. Standard errors are clustered by city; whiskers show 95% intervals.
+      </p>
+    </div>
+    <figure class="card">
+      <figcaption>
+        <h3>Rent premium per m²</h3>
+        <p>vs a well-kept, normal flat built 1949–1978 in the same postcode</p>
+      </figcaption>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw sw-up"></i>Raises rent</span>
+        <span><i class="sw sw-down"></i>Lowers rent</span>
+      </div>
+      <div class="chart" id="chart-hedonic"></div>
+      <div class="table-slot" id="table-hedonic"></div>
+    </figure>
+  </article>
+
+  <article class="finding grid-2">
+    <div class="prose">
+      <p class="finding-num">02</p>
+      <h3>Rents rose 4% in 17 months, for the same kind of flat</h3>
+      <p>
+        Time dummies in the same regression give a quality-adjusted rent index. The index compares like with like,
+        so a month with more new builds on the market does not look like a price rise.
+        Feb 2020 stands at <strong data-k="index_last">104.0</strong> against Sep 2018 = 100.
+      </p>
+      <p class="note">Shaded band: 95% confidence interval.</p>
+    </div>
+    <figure class="card">
+      <figcaption>
+        <h3>Hedonic rent index</h3>
+        <p>Sep 2018 = 100, quality-adjusted</p>
+      </figcaption>
+      <div class="chart" id="chart-index"></div>
+      <div class="table-slot" id="table-index"></div>
+    </figure>
+  </article>
+
+  <article class="finding">
+    <div class="prose narrow">
+      <p class="finding-num">03</p>
+      <h3>The East–West gap is mostly not about the flats</h3>
+      <p>
+        A typical East German flat is far cheaper per m² than a West German one (Berlin excluded). If the gap came
+        from the flats themselves (smaller, older, plainer), it would shrink once size, condition, age and amenities
+        are controlled for. It barely moves, so the gap is about location and local markets.
+      </p>
+    </div>
+    <div class="tiles tiles-4">
+      <div class="tile"><div class="tile-label">Median East</div><div class="tile-value" data-k="median_east">–</div><div class="tile-note">per m², <span data-k="n_east"></span> listings</div></div>
+      <div class="tile"><div class="tile-label">Median West</div><div class="tile-value" data-k="median_west">–</div><div class="tile-note">per m², <span data-k="n_west"></span> listings</div></div>
+      <div class="tile"><div class="tile-label">Gap, time only</div><div class="tile-value" data-k="gap_raw">–</div><div class="tile-note" data-k="gap_raw_ci"></div></div>
+      <div class="tile"><div class="tile-label">Gap, same kind of flat</div><div class="tile-value" data-k="gap_ctrl">–</div><div class="tile-note" data-k="gap_ctrl_ci"></div></div>
+    </div>
+    <p class="note narrow">
+      Pick a random East German flat and a random West German one: the Eastern flat is cheaper per m²
+      <strong data-k="p_east">79%</strong> of the time.
+    </p>
+  </article>
+
+  <article class="finding grid-2">
+    <div class="prose">
+      <p class="finding-num">04</p>
+      <h3>Location dominates, and the listing text comes second</h3>
+      <p>
+        SHAP values show how far each feature moves a prediction. The district, postcode and city together
+        account for most of it. The listing text is the strongest feature that is not about location,
+        ahead of living space and building age.
+      </p>
+      <p class="note">Mean absolute SHAP value, as % change in predicted rent per m². Top 12 of 30 features.</p>
+    </div>
+    <figure class="card">
+      <figcaption>
+        <h3>What moves a prediction</h3>
+        <p>Average effect on predicted rent per m², %</p>
+      </figcaption>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw sw-loc"></i>Location</span>
+        <span><i class="sw sw-flat"></i>Flat and listing</span>
+      </div>
+      <div class="chart" id="chart-shap"></div>
+      <div class="table-slot" id="table-shap"></div>
+    </figure>
+  </article>
+
+  <article class="finding grid-2">
+    <div class="prose">
+      <p class="finding-num">05</p>
+      <h3>Price ranges need recent calibration data</h3>
+      <p>
+        Each estimate comes with an 80% range from conformalised quantile regression. On Feb 2020 flats it covers
+        <strong data-k="coverage_inline">78.9%</strong> of real rents, slightly short of 80%: rents kept rising,
+        and tree models cannot extrapolate a trend.
+      </p>
+      <p>
+        Berlin is the outlier. There the errors widened in both directions rather than shifting one way, which fits
+        the turbulence around Berlin's 2020 rent cap (<em>Mietendeckel</em>). That is a hypothesis this data
+        cannot prove.
+      </p>
+    </div>
+    <figure class="card">
+      <figcaption>
+        <h3>Share of real rents inside the 80% range</h3>
+        <p>By state, Feb 2020 test set</p>
+      </figcaption>
+      <div class="chart" id="chart-coverage"></div>
+      <div class="table-slot" id="table-coverage"></div>
+    </figure>
+  </article>
+</section>
+
+<section id="explore" class="band">
+  <div class="wrap">
+    <h2>Explore the market</h2>
+    <p class="section-lede">
+      Median asking rent per m² for 417 cities and districts, 2018–2020. The quick estimate below is the
+      <strong>city-median baseline</strong> (median × size), the simplest model in the comparison above. The
+      LightGBM model makes errors about 40% smaller and runs in the <span class="app-inline">rent estimator app</span>.
+    </p>
+
+    <div class="filters" role="group" aria-label="Choose a location">
+      <label>State
+        <select id="ex-state"></select>
+      </label>
+      <label>City or district
+        <select id="ex-city"></select>
+      </label>
+      <label>Living space (m²)
+        <input id="ex-size" type="number" min="10" max="400" step="1" value="65" inputmode="numeric">
+      </label>
+    </div>
+
+    <div class="grid-2 explore">
+      <div>
+        <div class="tiles tiles-2">
+          <div class="tile"><div class="tile-label">Median rent per m²</div><div class="tile-value" id="ex-median">–</div><div class="tile-note" id="ex-count"></div></div>
+          <div class="tile"><div class="tile-label">Baseline estimate</div><div class="tile-value" id="ex-estimate">–</div><div class="tile-note" id="ex-estimate-note">per month, base rent</div></div>
+        </div>
+        <p class="note">
+          Asking rents from 2018–2020 listings, not signed contracts, and not today's prices. The baseline ignores
+          everything about the flat except its size and city, so its typical error is about 14% of the rent.
+        </p>
+      </div>
+      <figure class="card">
+        <figcaption>
+          <h3 id="ex-chart-title">Compared with Germany's largest rental markets</h3>
+          <p>Median asking rent per m², €</p>
+        </figcaption>
+        <div class="chart" id="chart-explore"></div>
+        <div class="table-slot" id="table-explore"></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="wrap">
+  <h2>How it was built</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>1 · Clean in SQL</h3>
+      <p>
+        <a href="https://github.com/ghefarshalhoup/german-rent-prediction/blob/main/sql/clean.sql">DuckDB rules</a>
+        type the columns, null implausible values and drop exact re-posts. Every rule logs its row count.
+      </p>
+      <ol class="funnel" id="funnel"></ol>
+    </div>
+    <div class="step">
+      <h3>2 · Measure with statistics</h3>
+      <p>
+        OLS on log rent per m² with 7,631 postcode fixed effects (Frisch–Waugh–Lovell), standard errors clustered by
+        city. A Mann–Whitney test with bootstrap intervals for the East–West gap. With n ≈ 250,000 every p-value is
+        tiny, so the focus is on effect sizes.
+      </p>
+    </div>
+    <div class="step">
+      <h3>3 · Predict with LightGBM</h3>
+      <p>
+        Native categorical splits, cross-fitted target encoding for 419 cities, 8,684 districts and 7,631 postcodes,
+        and one stacked feature from TF-IDF of the German description (numbers removed). Validated on later,
+        unseen flats.
+      </p>
+    </div>
+    <div class="step">
+      <h3>4 · Explain and ship</h3>
+      <p>
+        Conformal 80% ranges, SHAP explanations per prediction, and a Streamlit app with three tabs: estimate,
+        market insights and model evaluation. Tested with pytest on synthetic data in GitHub Actions; Docker image
+        included.
+      </p>
+    </div>
+  </div>
+
+  <h3 class="gallery-title">From the report</h3>
+  <div class="gallery">
+    <a href="figures/app.png"><img src="figures/app.png" alt="The Streamlit rent estimator: location and flat inputs on the left, estimated rent with an 80% range and a SHAP explanation chart on the right" loading="lazy"><span>The Streamlit app</span></a>
+    <a href="figures/predicted_vs_actual.png"><img src="figures/predicted_vs_actual.png" alt="Predicted versus actual rent on the Feb 2020 test set" loading="lazy"><span>Predicted vs actual rent</span></a>
+    <a href="figures/shap_beeswarm.png"><img src="figures/shap_beeswarm.png" alt="SHAP beeswarm plot of feature effects" loading="lazy"><span>SHAP beeswarm</span></a>
+    <a href="figures/shap_year_built.png"><img src="figures/shap_year_built.png" alt="SHAP dependence of predicted rent on year built" loading="lazy"><span>Effect of building age</span></a>
+    <a href="figures/error_by_state.png"><img src="figures/error_by_state.png" alt="Prediction error by federal state" loading="lazy"><span>Error by state</span></a>
+    <a href="figures/split_effect.png"><img src="figures/split_effect.png" alt="Random versus honest train/test split error" loading="lazy"><span>Random vs honest split</span></a>
+  </div>
+
+  <div class="grid-2 closing">
+    <div>
+      <h3>Limitations</h3>
+      <ul>
+        <li><strong>Asking rents, not contract rents.</strong> Signed rents can differ from what landlords ask.</li>
+        <li><strong>2018–2020 data.</strong> Absolute levels are out of date; the relationships age more slowly.</li>
+        <li><strong>Associations, not causes.</strong> Premiums describe the market, not what a renovation would earn.</li>
+        <li><strong>Coarse location.</strong> Postcodes and districts, no coordinates, noise or view.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Tech stack</h3>
+      <p class="stack">
+        <span>Python</span><span>DuckDB (SQL)</span><span>pandas</span><span>scikit-learn</span><span>LightGBM</span>
+        <span>statsmodels</span><span>SciPy</span><span>SHAP</span><span>matplotlib</span><span>Streamlit</span>
+        <span>pytest</span><span>ruff</span><span>uv</span><span>GitHub Actions</span><span>Docker</span>
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary app-link" href="#" hidden>Try the rent estimator</a>
+        <a class="btn" href="https://github.com/ghefarshalhoup/german-rent-prediction">View the code</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap footer">
+  <p>
+    Ghefar Shalhoup · MIT licence · Data: <a href="https://www.kaggle.com/datasets/corrieaar/apartment-rental-offers-in-germany">Apartment rental offers in Germany</a>
+    (ImmoScout24, via Kaggle). The raw listings are not redistributed; this page uses aggregates only.
+  </p>
+</footer>
+
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="app.js" defer></script>
+</body>
+</html>
