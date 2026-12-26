@@ -1,0 +1,2 @@
+# Count the Python source, not the exported notebook output, in GitHub's language bar.
+*.ipynb linguist-documentation
